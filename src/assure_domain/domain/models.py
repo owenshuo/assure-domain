@@ -54,6 +54,8 @@ class DomainCandidate(FrozenModel):
     purchase_price: float | None = Field(default=None, ge=0)
     renewal_price: float | None = Field(default=None, ge=0)
     premium: bool = False
+    purchase_type: str = "registration"
+    reason: str | None = None
 
 
 class DnsRecordSpec(FrozenModel):

@@ -14,8 +14,9 @@ perform a write until a human approval is bound to the exact immutable plan hash
 4. Execution uses an idempotency key and reads DNS records back after the write.
 5. Every transition is recorded in a tamper-evident hash chain.
 
-The first vertical slice uses a deterministic name.com fixture. Sandbox CORE API
-integration, persistence, API/UI, and the public demo are added in subsequent slices.
+The project supports a deterministic fixture and a fail-closed name.com CORE v1 Sandbox
+adapter. Production name.com endpoints are deliberately rejected by configuration and by
+the adapter constructor.
 
 ## Development
 
@@ -24,3 +25,31 @@ python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 .venv\Scripts\python -m pytest
 ```
+
+## name.com Sandbox
+
+Create a Development/Test Environment token in name.com account settings, then copy the
+local configuration template:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Set `ASSUREDOMAIN_NAMECOM_MODE=sandbox`, use the Sandbox username ending in `-test`, and
+store the Development/Test token only in the ignored `.env` file. Verify the credentials
+without performing any domain or DNS writes:
+
+```powershell
+.venv\Scripts\python scripts\verify_namecom_sandbox.py
+```
+
+The live adapter implements the challenge's central API path:
+
+- `POST /core/v1/domains:search`
+- `POST /core/v1/domains:checkAvailability`
+- `POST /core/v1/domains` with `X-Idempotency-Key`
+- `POST /core/v1/domains/{domainName}/records`
+- `GET /core/v1/domains/{domainName}/records`
+
+It rejects premium or non-registration acquisitions until an explicit pricing policy is
+implemented. It does not retry ambiguous write failures automatically.

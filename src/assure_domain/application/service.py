@@ -70,13 +70,21 @@ class AssureDomainService:
             label=str(values["domain.label"]),
             tlds=tuple(values["domain.allowed_tlds"]),
         )
-        selected = next(
-            (
-                candidate
-                for candidate in candidates
-                if candidate.availability is DomainAvailability.AVAILABLE
+        available = tuple(
+            candidate
+            for candidate in candidates
+            if candidate.availability is DomainAvailability.AVAILABLE
+            and not candidate.premium
+            and candidate.purchase_type == "registration"
+        )
+        selected = min(
+            available,
+            key=lambda candidate: (
+                candidate.purchase_price is None,
+                candidate.purchase_price or 0,
+                candidate.domain_name,
             ),
-            None,
+            default=None,
         )
         if selected is None:
             raise WorkflowBlockedError("no_available_domain_candidate")
