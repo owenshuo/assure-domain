@@ -40,6 +40,7 @@ class TrustedFact(FrozenModel):
     version: int = Field(ge=1)
     authority: FactAuthority
     assertion_ids: tuple[UUID, ...] = Field(min_length=1)
+    source_refs: tuple[str, ...] = Field(min_length=1)
 
 
 class DomainAvailability(StrEnum):
@@ -70,6 +71,7 @@ class PlanEvidence(FrozenModel):
     fact_key: str
     fact_version: int = Field(ge=1)
     assertion_ids: tuple[UUID, ...] = Field(min_length=1)
+    source_refs: tuple[str, ...] = Field(min_length=1)
 
 
 class DomainProvisioningPlan(FrozenModel):

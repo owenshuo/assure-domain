@@ -1,0 +1,24 @@
+services:
+  assuredomain:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ASSUREDOMAIN_NAMECOM_MODE: ${ASSUREDOMAIN_NAMECOM_MODE:-fixture}
+      ASSUREDOMAIN_NAMECOM_BASE_URL: ${ASSUREDOMAIN_NAMECOM_BASE_URL:-https://api.dev.name.com}
+      ASSUREDOMAIN_NAMECOM_USERNAME: ${ASSUREDOMAIN_NAMECOM_USERNAME:-}
+      ASSUREDOMAIN_NAMECOM_TOKEN: ${ASSUREDOMAIN_NAMECOM_TOKEN:-}
+      ASSUREDOMAIN_ALLOW_SANDBOX_WRITES: ${ASSUREDOMAIN_ALLOW_SANDBOX_WRITES:-false}
+      ASSUREDOMAIN_SANDBOX_EXECUTION_KEY: ${ASSUREDOMAIN_SANDBOX_EXECUTION_KEY:-}
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 5

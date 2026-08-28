@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Governed domain provisioning for AI agents." />
+    <title>AssureDomain — Governed domain provisioning</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="AssureDomain home">
+        <span class="brand-mark">AD</span>
+        <span>
+          <strong>AssureDomain</strong>
+          <small>Governed domain operations</small>
+        </span>
+      </a>
+      <div class="runtime-badges">
+        <span class="badge badge-live" id="provider-badge">Connecting…</span>
+        <span class="badge" id="write-badge">Write boundary</span>
+      </div>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Policy-bound infrastructure for AI agents</p>
+          <h1>Domains should be provisioned from <em>evidence</em>, not guesses.</h1>
+          <p class="hero-lede">
+            AssureDomain turns trusted operational facts into an immutable domain and DNS
+            plan, requires a human decision on the exact plan hash, then executes through
+            name.com and verifies every change.
+          </p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#launch">Build a governed plan</a>
+            <a class="button button-ghost" href="/docs" target="_blank" rel="noreferrer">API contract</a>
+          </div>
+        </div>
+        <div class="trust-card">
+          <div class="trust-card-head">
+            <span>Execution boundary</span>
+            <span class="pulse"></span>
+          </div>
+          <div class="trust-flow">
+            <div><span>01</span><strong>Effective facts</strong><small>Versioned + sourced</small></div>
+            <i></i>
+            <div><span>02</span><strong>Immutable plan</strong><small>SHA-256 bound</small></div>
+            <i></i>
+            <div><span>03</span><strong>Human approval</strong><small>Exact hash only</small></div>
+            <i></i>
+            <div><span>04</span><strong>Verified execution</strong><small>Read after write</small></div>
+          </div>
+          <div class="trust-footer">
+            <div><b>5</b><span>name.com endpoints</span></div>
+            <div><b>0</b><span>blind write retries</span></div>
+            <div><b>100%</b><span>auditable transitions</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" id="launch">
+        <aside class="intake-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Launch intent</p>
+              <h2>Trusted input</h2>
+            </div>
+            <span class="step-number">01</span>
+          </div>
+          <form id="launch-form">
+            <label>
+              Domain label
+              <input id="label" name="label" autocomplete="off" required />
+            </label>
+            <label>
+              Allowed TLDs
+              <input id="tlds" name="tlds" value="com, net, org" required />
+              <small>Curated registration inventory only</small>
+            </label>
+            <div class="form-grid">
+              <label>
+                Service owner
+                <input id="service-owner" value="Platform Engineering" required />
+              </label>
+              <label>
+                Environment
+                <select id="environment">
+                  <option value="development">Development</option>
+                  <option value="staging" selected>Staging</option>
+                  <option value="production">Production</option>
+                </select>
+              </label>
+            </div>
+            <div class="form-grid">
+              <label>
+                Endpoint IPv4
+                <input id="endpoint-ip" value="203.0.113.42" required />
+              </label>
+              <label>
+                DNS TTL
+                <input id="dns-ttl" type="number" min="300" value="300" required />
+              </label>
+            </div>
+            <label>
+              Service catalog evidence
+              <input id="catalog-ref" value="service-catalog://launch/assuredomain-demo-v1" required />
+            </label>
+            <label>
+              Deployment evidence
+              <input id="deployment-ref" value="deployment://staging/release-2026.08.28" required />
+            </label>
+            <label class="confirmation-check">
+              <input id="facts-confirmed" type="checkbox" checked />
+              <span>I confirm these inputs are promoted effective facts.</span>
+            </label>
+            <button class="button button-primary button-full" id="create-button" type="submit">
+              <span>Discover &amp; build plan</span><b>→</b>
+            </button>
+          </form>
+        </aside>
+
+        <section class="workflow-panel panel">
+          <div class="section-heading">
+            <div>
+              <p class="section-kicker">Governed workflow</p>
+              <h2 id="workflow-title">Awaiting launch intent</h2>
+            </div>
+            <span class="status-pill status-idle" id="status-pill">Idle</span>
+          </div>
+
+          <div class="stepper" id="stepper">
+            <div class="workflow-step" data-step="facts"><span>1</span><div><strong>Facts</strong><small>Not evaluated</small></div></div>
+            <div class="workflow-step" data-step="plan"><span>2</span><div><strong>Plan</strong><small>Not created</small></div></div>
+            <div class="workflow-step" data-step="approval"><span>3</span><div><strong>Review</strong><small>Not requested</small></div></div>
+            <div class="workflow-step" data-step="execute"><span>4</span><div><strong>Execute</strong><small>Blocked</small></div></div>
+          </div>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-orbit"><span></span></div>
+            <h3>No plan yet</h3>
+            <p>Submit a launch intent to query name.com inventory and build an evidence-bound plan.</p>
+          </div>
+
+          <div class="workflow-content hidden" id="workflow-content">
+            <section class="result-section">
+              <div class="result-title"><h3>name.com candidates</h3><span id="candidate-count">0 results</span></div>
+              <div class="candidate-grid" id="candidate-grid"></div>
+            </section>
+
+            <section class="result-section">
+              <div class="result-title"><h3>Effective fact evidence</h3><span class="verified-label">Verified inputs</span></div>
+              <div class="facts-grid" id="facts-grid"></div>
+            </section>
+
+            <section class="result-section plan-card">
+              <div class="result-title"><h3>Immutable execution plan</h3><span class="hash-label">SHA-256</span></div>
+              <div class="plan-summary" id="plan-summary"></div>
+              <div class="hash-box"><span>Plan hash</span><code id="plan-hash">—</code></div>
+            </section>
+
+            <section class="review-grid">
+              <div class="review-card">
+                <div class="result-title"><h3>Human decision</h3><span class="step-number small">03</span></div>
+                <p>The approval is appended to the ledger and bound to this exact plan hash.</p>
+                <label>Reviewer identity<input id="approved-by" value="reviewer@assuredomain.dev" /></label>
+                <button class="button button-primary button-full" id="approve-button">Approve exact plan</button>
+                <div class="decision-result" id="decision-result">No decision recorded</div>
+              </div>
+              <div class="review-card execution-card">
+                <div class="result-title"><h3>Controlled execution</h3><span class="step-number small">04</span></div>
+                <p id="execution-copy">Execution remains blocked until the plan is approved.</p>
+                <div class="confirmation-phrase"><span>Required phrase</span><code id="confirmation-phrase">—</code></div>
+                <label>Type confirmation<input id="execution-confirmation" autocomplete="off" /></label>
+                <label class="hidden" id="execution-key-label">Sandbox execution key<input id="execution-key" type="password" autocomplete="off" /></label>
+                <button class="button button-danger button-full" id="execute-button" disabled>Execute &amp; verify</button>
+              </div>
+            </section>
+
+            <section class="result-section receipt-card hidden" id="receipt-card">
+              <div class="result-title"><h3>Verified provisioning receipt</h3><span class="verified-label">Read-back passed</span></div>
+              <div class="receipt-grid" id="receipt-grid"></div>
+            </section>
+
+            <section class="result-section ledger-card">
+              <div class="result-title"><h3>Tamper-evident audit ledger</h3><span id="ledger-status">Valid chain</span></div>
+              <div class="ledger" id="ledger"></div>
+            </section>
+          </div>
+        </section>
+      </section>
+
+      <section class="architecture-strip">
+        <p class="section-kicker">Why this is different</p>
+        <h2>Agent speed with infrastructure-grade control.</h2>
+        <div class="architecture-grid">
+          <article><span>01</span><h3>Evidence first</h3><p>Every plan field points back to a versioned source assertion.</p></article>
+          <article><span>02</span><h3>Fail closed</h3><p>Premium, stale, unsupported, and unapproved paths stop before a write.</p></article>
+          <article><span>03</span><h3>API depth</h3><p>Search, re-check, register, DNS create, and DNS read-back form one product flow.</p></article>
+          <article><span>04</span><h3>Auditable by design</h3><p>Every transition is chained to the previous event with a canonical hash.</p></article>
+        </div>
+      </section>
+    </main>
+
+    <footer><span>AssureDomain</span><p>Built for the name.com Domain API Challenge · Sandbox-safe by default</p></footer>
+    <div class="toast" id="toast" role="status"></div>
+    <script src="/assets/app.js" defer></script>
+  </body>
+</html>

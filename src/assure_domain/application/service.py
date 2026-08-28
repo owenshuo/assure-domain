@@ -9,7 +9,9 @@ from assure_domain.domain.models import (
     AuditEventType,
     DnsRecordSpec,
     DomainAvailability,
+    DomainCandidate,
     DomainProvisioningPlan,
+    ExternalDnsRecord,
     FactAuthority,
     PlanApproval,
     PlanEvidence,
@@ -38,6 +40,8 @@ class StaleApprovalError(RuntimeError):
 class DomainWorkflow:
     workflow_id: UUID
     plan: DomainProvisioningPlan
+    facts: tuple[TrustedFact, ...] = ()
+    candidates: tuple[DomainCandidate, ...] = ()
     approval: PlanApproval | None = None
     receipt: ProvisioningReceipt | None = None
     audit_events: tuple[AuditEvent, ...] = ()
@@ -109,6 +113,7 @@ class AssureDomainService:
                     fact_key=key,
                     fact_version=effective[key].version,
                     assertion_ids=effective[key].assertion_ids,
+                    source_refs=effective[key].source_refs,
                 )
                 for key in REQUIRED_FACT_KEYS
             ),
@@ -127,9 +132,20 @@ class AssureDomainService:
         events = append_audit_event(
             (),
             event_type=AuditEventType.PLAN_CREATED,
-            payload={"workflow_id": str(workflow_id), "plan_hash": plan.plan_hash},
+            payload={
+                "workflow_id": str(workflow_id),
+                "plan_hash": plan.plan_hash,
+                "selected_domain": plan.domain_name,
+                "candidate_count": len(candidates),
+            },
         )
-        workflow = DomainWorkflow(workflow_id=workflow_id, plan=plan, audit_events=events)
+        workflow = DomainWorkflow(
+            workflow_id=workflow_id,
+            plan=plan,
+            facts=facts,
+            candidates=candidates,
+            audit_events=events,
+        )
         self._workflows[workflow_id] = workflow
         return workflow
 
@@ -145,6 +161,10 @@ class AssureDomainService:
             raise StaleApprovalError("approval_plan_hash_mismatch")
         if workflow.receipt is not None:
             raise WorkflowBlockedError("workflow_already_executed")
+        if workflow.approval is not None:
+            if workflow.approval.approved_by == approved_by:
+                return workflow
+            raise WorkflowBlockedError("workflow_already_approved")
         approval = PlanApproval(
             approval_id=uuid4(),
             workflow_id=workflow_id,
@@ -188,12 +208,18 @@ class AssureDomainService:
             event_type=AuditEventType.DOMAIN_REGISTERED,
             payload={"domain_name": domain.domain_name, "external_id": domain.external_id},
         )
+        observed = await self._gateway.list_dns_records(domain_name=workflow.plan.domain_name)
         created_records = []
         for record in workflow.plan.dns_records:
-            external = await self._gateway.create_dns_record(
-                domain_name=workflow.plan.domain_name,
-                record=record,
+            external = next(
+                (item for item in observed if _dns_record_matches(item, record)),
+                None,
             )
+            if external is None:
+                external = await self._gateway.create_dns_record(
+                    domain_name=workflow.plan.domain_name,
+                    record=record,
+                )
             created_records.append(external)
             events = append_audit_event(
                 events,
@@ -227,6 +253,9 @@ class AssureDomainService:
             raise WorkflowNotFoundError(str(workflow_id))
         return workflow
 
+    def list_workflows(self) -> tuple[DomainWorkflow, ...]:
+        return tuple(reversed(self._workflows.values()))
+
 
 def _effective_facts(facts: tuple[TrustedFact, ...]) -> dict[str, TrustedFact]:
     effective: dict[str, TrustedFact] = {}
@@ -248,8 +277,10 @@ def _validate_values(values: dict[str, Any]) -> None:
     ttl = values["dns.ttl"]
     if not isinstance(label, str) or not label or "." in label:
         raise WorkflowBlockedError("domain_label_invalid")
-    if not isinstance(tlds, list | tuple) or not tlds or not all(
-        isinstance(item, str) and item.isalnum() for item in tlds
+    if (
+        not isinstance(tlds, list | tuple)
+        or not tlds
+        or not all(isinstance(item, str) and item.isalnum() for item in tlds)
     ):
         raise WorkflowBlockedError("allowed_tlds_invalid")
     if not isinstance(owner, str) or not owner.strip():
@@ -260,3 +291,12 @@ def _validate_values(values: dict[str, Any]) -> None:
         raise WorkflowBlockedError("endpoint_ipv4_invalid")
     if not isinstance(ttl, int) or isinstance(ttl, bool) or ttl < 300:
         raise WorkflowBlockedError("dns_ttl_invalid")
+
+
+def _dns_record_matches(record: ExternalDnsRecord, expected: DnsRecordSpec) -> bool:
+    return (
+        record.host == expected.host
+        and record.record_type == expected.record_type
+        and record.answer == expected.answer
+        and record.ttl == expected.ttl
+    )

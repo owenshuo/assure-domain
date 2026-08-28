@@ -1,64 +1,126 @@
 # AssureDomain
 
-**Governed domain provisioning for AI agents.**
+> **Governed domain provisioning for AI agents — evidence in, human-approved plan, verified
+> name.com execution out.**
 
-AssureDomain turns trusted operational facts into a reviewable domain and DNS plan. It
-uses the name.com API for discovery, registration, and DNS management, but refuses to
-perform a write until a human approval is bound to the exact immutable plan hash.
+AssureDomain is not a domain search wrapper. It is a trust boundary for agentic
+infrastructure: versioned facts become an immutable domain and DNS plan, a human approves the
+exact plan hash, and name.com executes the operation with idempotency and read-back proof.
 
-## Trust boundary
+Built for the **name.com Domain API Challenge** at the DevNetwork API + Cloud + AI Hackathon
+2026.
 
-1. Every required input must be a promoted, versioned fact with evidence references.
-2. Domain discovery may run automatically.
-3. Registration and DNS writes require an approval for the exact plan hash.
-4. Execution uses an idempotency key and reads DNS records back after the write.
-5. Every transition is recorded in a tamper-evident hash chain.
+## What the demo proves
 
-The project supports a deterministic fixture and a fail-closed name.com CORE v1 Sandbox
-adapter. Production name.com endpoints are deliberately rejected by configuration and by
-the adapter constructor.
+- Live name.com CORE v1 Sandbox discovery and registration pricing.
+- Six effective facts tied to human-readable evidence references.
+- Automatic rejection of candidate facts, premium domains, and non-registration inventory.
+- A canonical SHA-256 plan hash that binds values, evidence versions, and DNS intent.
+- Human approval that cannot authorize a stale or changed plan.
+- Pre-registration availability re-check and `X-Idempotency-Key` protection.
+- DNS read-before-write and post-write provider verification.
+- A tamper-evident audit chain and verified provisioning receipt.
 
-## Development
+## One-command demo
 
-```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
-.venv\Scripts\python -m pytest
+The default mode is a deterministic fixture that performs the complete experience without
+credentials or network access:
+
+```bash
+docker compose up --build
 ```
 
-## name.com Sandbox
+Open <http://localhost:8000>.
 
-Create a Development/Test Environment token in name.com account settings, then copy the
-local configuration template:
+Local Python startup is also supported:
 
 ```powershell
-Copy-Item .env.example .env
+.\scripts\run_demo.ps1
 ```
 
-Set `ASSUREDOMAIN_NAMECOM_MODE=sandbox`, use the Sandbox username ending in `-test`, and
-store the Development/Test token only in the ignored `.env` file. Verify the credentials
-without performing any domain or DNS writes:
+```bash
+./scripts/run_demo.sh
+```
+
+## Live name.com Sandbox discovery
+
+Copy `.env.example` to `.env`, then use the **Development/Test Environment** username and
+token from name.com:
+
+```dotenv
+ASSUREDOMAIN_NAMECOM_MODE=sandbox
+ASSUREDOMAIN_NAMECOM_BASE_URL=https://api.dev.name.com
+ASSUREDOMAIN_NAMECOM_USERNAME=your-username-test
+ASSUREDOMAIN_NAMECOM_TOKEN=your-test-token
+ASSUREDOMAIN_ALLOW_SANDBOX_WRITES=false
+```
+
+The UI now performs live Search, but registration and DNS remain disabled. Verify the
+connection or run a search directly:
 
 ```powershell
 .venv\Scripts\python scripts\verify_namecom_sandbox.py
-```
-
-Run a real Sandbox discovery request without registering a domain or changing DNS:
-
-```powershell
 .venv\Scripts\python scripts\search_namecom_sandbox.py assuredomain-demo --tld com --tld net
 ```
 
-The command is intentionally search-only. Its prices and availability are Sandbox test
-data and must not be promoted as production facts.
+Sandbox prices and availability are test data and must not be promoted as production facts.
 
-The live adapter implements the challenge's central API path:
+## Controlled Sandbox writes
 
-- `POST /core/v1/domains:search`
-- `POST /core/v1/domains:checkAvailability`
-- `POST /core/v1/domains` with `X-Idempotency-Key`
-- `POST /core/v1/domains/{domainName}/records`
-- `GET /core/v1/domains/{domainName}/records`
+Sandbox writes require all of the following:
 
-It rejects premium or non-registration acquisitions until an explicit pricing policy is
-implemented. It does not retry ambiguous write failures automatically.
+1. `ASSUREDOMAIN_ALLOW_SANDBOX_WRITES=true`.
+2. `ASSUREDOMAIN_SANDBOX_EXECUTION_KEY` with at least 16 characters.
+3. Effective source facts.
+4. A human approval for the exact plan hash.
+5. The plan-specific `EXECUTE <hash-prefix>` confirmation phrase.
+
+Production name.com endpoints are rejected in configuration and adapter construction.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    E[Versioned evidence] --> F[Effective facts]
+    F --> P[Immutable plan + SHA-256]
+    S[name.com Search] --> P
+    P --> H{Human approval}
+    H --> C[name.com availability re-check]
+    C --> R[Idempotent registration]
+    R --> D[DNS create]
+    D --> V[DNS read-back verification]
+    P & H & R & D & V --> A[Hash-chained audit ledger]
+```
+
+See [Architecture](docs/ARCHITECTURE.md), [Security](SECURITY.md), and the
+[judging-criteria map](docs/JUDGING_MAP.md).
+
+## API depth
+
+| Stage | name.com CORE v1 operation | Why it is required |
+|---|---|---|
+| Discover | `POST /core/v1/domains:search` | Exact registration inventory and test pricing |
+| Re-check | `POST /core/v1/domains:checkAvailability` | Prevent stale purchases |
+| Register | `POST /core/v1/domains` | Idempotent approved domain creation |
+| Configure | `POST /core/v1/domains/{domain}/records` | Apply approved DNS intent |
+| Verify | `GET /core/v1/domains/{domain}/records` | Prove provider state after execution |
+
+## Quality gates
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+python -m ruff check .
+python -m mypy --strict src tests scripts
+docker build -t assuredomain .
+```
+
+## Demo and submission assets
+
+- [2–4 minute demo script](docs/DEMO_SCRIPT.md)
+- [Devpost submission draft](docs/DEVPOST_SUBMISSION.md)
+- [Judging map](docs/JUDGING_MAP.md)
+
+## License
+
+Apache-2.0

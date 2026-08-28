@@ -100,9 +100,7 @@ async def test_core_gateway_executes_deep_sandbox_contract() -> None:
         )
         record = await gateway.create_dns_record(
             domain_name="atlas.dev",
-            record=DnsRecordSpec(
-                host="@", record_type="A", answer="203.0.113.42", ttl=300
-            ),
+            record=DnsRecordSpec(host="@", record_type="A", answer="203.0.113.42", ttl=300),
         )
         observed = await gateway.list_dns_records(domain_name="atlas.dev")
 

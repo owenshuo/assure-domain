@@ -17,6 +17,8 @@ class AssureDomainSettings(BaseSettings):
     namecom_base_url: str = "https://api.dev.name.com"
     namecom_username: str = ""
     namecom_token: SecretStr = Field(default_factory=lambda: SecretStr(""))
+    allow_sandbox_writes: bool = False
+    sandbox_execution_key: SecretStr = Field(default_factory=lambda: SecretStr(""))
 
     @model_validator(mode="after")
     def validate_namecom_boundary(self) -> AssureDomainSettings:
@@ -27,4 +29,9 @@ class AssureDomainSettings(BaseSettings):
                 raise ValueError("sandbox_username_must_end_with_test")
             if not self.namecom_token.get_secret_value():
                 raise ValueError("sandbox_token_required")
+            if (
+                self.allow_sandbox_writes
+                and len(self.sandbox_execution_key.get_secret_value()) < 16
+            ):
+                raise ValueError("sandbox_writes_require_execution_key")
         return self

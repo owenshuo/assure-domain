@@ -33,6 +33,7 @@ def _facts(*, candidate_label: bool = False) -> tuple[TrustedFact, ...]:
                 else FactAuthority.EFFECTIVE
             ),
             assertion_ids=(uuid4(),),
+            source_refs=("service-catalog://atlas-control/v1",),
         )
         for key, value in values.items()
     )
@@ -62,6 +63,7 @@ async def test_full_flow_requires_approval_and_verifies_dns() -> None:
     assert [call[0] for call in gateway.calls] == [
         "search",
         "register",
+        "list_dns",
         "create_dns",
         "list_dns",
     ]
