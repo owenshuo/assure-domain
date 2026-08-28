@@ -1,5 +1,9 @@
 # AssureDomain
 
+[![quality-gate](https://github.com/owenshuo/assure-domain/actions/workflows/ci.yml/badge.svg)](https://github.com/owenshuo/assure-domain/actions/workflows/ci.yml)
+[![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB.svg)](https://www.python.org/)
+[![License](https://img.shields.io/badge/License-Apache--2.0-6cce91.svg)](LICENSE)
+
 > **Governed domain provisioning for AI agents — evidence in, human-approved plan, verified
 > name.com execution out.**
 
