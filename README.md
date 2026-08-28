@@ -121,6 +121,7 @@ docker build -t assuredomain .
 
 ## Demo and submission assets
 
+- [Public 99-second demo video](https://youtu.be/w73-dvYjq4M)
 - [2–4 minute demo script](docs/DEMO_SCRIPT.md)
 - [Devpost submission draft](docs/DEVPOST_SUBMISSION.md)
 - [Judging map](docs/JUDGING_MAP.md)

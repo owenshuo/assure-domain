@@ -3,6 +3,10 @@
 **One-line pitch:** Governed domain provisioning for AI agents — evidence in, human-approved
 plan, verified name.com execution out.
 
+**Demo video:** https://youtu.be/w73-dvYjq4M
+
+**Source code:** https://github.com/owenshuo/assure-domain
+
 ## Inspiration
 
 AI agents are increasingly able to launch services and modify infrastructure. Domain
