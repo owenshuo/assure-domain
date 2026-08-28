@@ -120,6 +120,7 @@ docker build -t assuredomain .
 - [2–4 minute demo script](docs/DEMO_SCRIPT.md)
 - [Devpost submission draft](docs/DEVPOST_SUBMISSION.md)
 - [Judging map](docs/JUDGING_MAP.md)
+- [Live name.com Sandbox proof](docs/LIVE_SANDBOX_PROOF.md)
 
 ## License
 

@@ -295,8 +295,12 @@ def _validate_values(values: dict[str, Any]) -> None:
 
 def _dns_record_matches(record: ExternalDnsRecord, expected: DnsRecordSpec) -> bool:
     return (
-        record.host == expected.host
+        _canonical_dns_host(record.host) == _canonical_dns_host(expected.host)
         and record.record_type == expected.record_type
         and record.answer == expected.answer
         and record.ttl == expected.ttl
     )
+
+
+def _canonical_dns_host(host: str) -> str:
+    return "@" if host in {"", "@"} else host

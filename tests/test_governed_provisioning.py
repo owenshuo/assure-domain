@@ -9,8 +9,15 @@ from assure_domain.application.service import (
     AssureDomainService,
     StaleApprovalError,
     WorkflowBlockedError,
+    _dns_record_matches,
 )
-from assure_domain.domain.models import FactAuthority, TrustedFact, verify_audit_chain
+from assure_domain.domain.models import (
+    DnsRecordSpec,
+    ExternalDnsRecord,
+    FactAuthority,
+    TrustedFact,
+    verify_audit_chain,
+)
 
 
 def _facts(*, candidate_label: bool = False) -> tuple[TrustedFact, ...]:
@@ -104,3 +111,22 @@ async def test_execution_replay_is_idempotent() -> None:
 
     assert second == first
     assert [call[0] for call in gateway.calls].count("register") == 1
+
+
+def test_namecom_empty_apex_host_matches_at_sign_plan() -> None:
+    observed = ExternalDnsRecord(
+        record_id="provider-record-1",
+        domain_name="assuredomain.test",
+        host="",
+        record_type="A",
+        answer="203.0.113.42",
+        ttl=300,
+    )
+    planned = DnsRecordSpec(
+        host="@",
+        record_type="A",
+        answer="203.0.113.42",
+        ttl=300,
+    )
+
+    assert _dns_record_matches(observed, planned)
