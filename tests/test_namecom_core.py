@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import httpx
 import pytest
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 
 from assure_domain.adapters.namecom_core import (
     NameComAuthenticationError,
@@ -144,5 +144,5 @@ def test_settings_refuse_production_endpoint_in_sandbox_mode() -> None:
             namecom_mode="sandbox",
             namecom_base_url="https://api.name.com",
             namecom_username="assuredomain-test",
-            namecom_token="test-token",
+            namecom_token=SecretStr("test-token"),
         )

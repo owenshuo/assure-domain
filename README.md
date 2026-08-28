@@ -43,6 +43,15 @@ without performing any domain or DNS writes:
 .venv\Scripts\python scripts\verify_namecom_sandbox.py
 ```
 
+Run a real Sandbox discovery request without registering a domain or changing DNS:
+
+```powershell
+.venv\Scripts\python scripts\search_namecom_sandbox.py assuredomain-demo --tld com --tld net
+```
+
+The command is intentionally search-only. Its prices and availability are Sandbox test
+data and must not be promoted as production facts.
+
 The live adapter implements the challenge's central API path:
 
 - `POST /core/v1/domains:search`
